@@ -3,6 +3,8 @@ use std::path::PathBuf;
 /// Errors while loading or interpreting a caller-supplied dataset.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    #[error("invalid departure parameter: {0}")]
+    InvalidDepartureParameter(&'static str),
     #[error("invalid aircraft type code: {0:?}")]
     InvalidTypeCode(String),
     #[error("invalid data directory: {0}")]

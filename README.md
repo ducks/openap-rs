@@ -27,6 +27,12 @@ fn main() -> Result<()> {
 
 The `aircraft` lookup uses exact type codes by default, while `wrap` enables the separate WRAP synonym mapping by default, matching the corresponding upstream behaviors. Methods are available to explicitly control synonym resolution. `Wrap` exposes the requested and resolved type codes. Missing files, missing data, and malformed records return errors rather than invented values.
 
+## Simulated departure profile
+
+`DepartureProfile::from_wrap(&db.wrap("A320")?, DepartureOptions::default())` constructs a straight, still-air takeoff roll and initial climb. Sample it at any elapsed time; `LocatedDeparture` can project samples from a configured runway threshold and heading. The model ends at a configurable height above the runway, not the end of an actual departure procedure.
+
+The profile interprets WRAP's takeoff distance as the distance to liftoff, an assumption that the field alone does not establish. It derives a constant roll acceleration from that distance and the liftoff speed; WRAP's independent acceleration estimate is available separately. It approximates calibrated airspeed as true airspeed and ignores wind, weight, thrust, turns, obstacles and air traffic control. Runway occupancy is only a geometric approximation. These are simulation assumptions, not verified aircraft performance or operational instructions.
+
 ## Develop
 
 ```sh

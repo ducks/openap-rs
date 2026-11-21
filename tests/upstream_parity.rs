@@ -1,6 +1,6 @@
 //! Optional parity test against an installed, pinned Python OpenAP package.
 //! See `tools/openap_oracle.py`. No upstream data is included in this crate.
-use openap_rs::Database;
+use openap_rs::{Database, DepartureOptions, DeparturePhase, DepartureProfile};
 use serde_json::Value;
 use std::{env, fs};
 
@@ -116,4 +116,25 @@ fn all_upstream_aircraft_and_wrap_files_parse() {
         failures.len(),
         failures.join("\n")
     );
+}
+
+#[test]
+#[ignore = "requires a generated upstream oracle and installed OpenAP data"]
+fn departure_profile_uses_upstream_a320_statistics() {
+    let path = env::var("OPENAP_ORACLE_JSON").expect("set OPENAP_ORACLE_JSON");
+    let oracle: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    let db = Database::open(oracle["data_dir"].as_str().unwrap()).unwrap();
+    let wrap = db.wrap(oracle["aircraft_type"].as_str().unwrap()).unwrap();
+    let profile = DepartureProfile::from_wrap(&wrap, DepartureOptions::default()).unwrap();
+    let lift = profile.sample(profile.roll_duration_seconds()).unwrap();
+    let speed = oracle["wrap"]["takeoff_speed"]["default"].as_f64().unwrap();
+    let distance = oracle["wrap"]["takeoff_distance"]["default"]
+        .as_f64()
+        .unwrap()
+        * 1000.0;
+    assert!((lift.ground_speed_mps - speed).abs() < 1e-8);
+    assert!((lift.distance_m - distance).abs() < 1e-8);
+    let finish = profile.sample(profile.duration_seconds()).unwrap();
+    assert_eq!(finish.phase, DeparturePhase::ProfileComplete);
+    assert!((finish.height_agl_m - 1000.0).abs() < 1e-8);
 }

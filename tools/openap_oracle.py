@@ -41,6 +41,25 @@ def main():
     payload = {'openap_version': installed, 'aircraft_type': code, 'data_dir': str(data_dir),
                'files_sha256': {str(p.relative_to(data_dir)): hashlib.sha256(p.read_bytes()).hexdigest() for p in source_files},
                'aircraft': aircraft, 'wrap': {m: getattr(wrap, m)() for m in METHODS}}
+    # These are the generator's unrounded raw columns, stopping before PRE-CAS.
+    import pandas as pd
+    from openap.gen import FlightGenerator
+    generator = FlightGenerator(ac=code, use_synonym=False)
+    payload['initial_climb'] = {}
+    payload['full_climb'] = {}
+    for dt in (1, 5, 10):
+        for cas in (None, 100.0):
+            kwargs = {'dt': dt}
+            if cas is not None:
+                kwargs['cas_const_cl'] = cas / openap.aero.kts
+            frame = generator.climb(**kwargs)
+            if cas is None:
+                payload['full_climb'][str(dt)] = [[None if pd.isna(v) else v for v in row] for row in frame[['t', 'h', 's', 'v', 'vs', 'seg']].itertuples(index=False, name=None)]
+            frame = frame[frame.h < 1500 * openap.aero.ft]
+            rows = []
+            for row in frame[['t', 'h', 's', 'v', 'vs', 'seg']].itertuples(index=False, name=None):
+                rows.append([None if pd.isna(value) else value for value in row])
+            payload['initial_climb'][f'{dt}:{cas}'] = rows
     # Numpy scalar values must be normalized to built-in JSON types.
     def scalar(value):
         if hasattr(value, 'item'): return value.item()

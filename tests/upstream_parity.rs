@@ -1,6 +1,6 @@
 //! Optional parity test against an installed, pinned Python OpenAP package.
 //! See `tools/openap_oracle.py`. No upstream data is included in this crate.
-use openap_rs::{Database, DepartureOptions, DeparturePhase, DepartureProfile};
+use openap_rs::{Climb, ClimbSegment, Database, InitialClimb};
 use serde_json::Value;
 use std::{env, fs};
 
@@ -119,22 +119,93 @@ fn all_upstream_aircraft_and_wrap_files_parse() {
 }
 
 #[test]
-#[ignore = "requires a generated upstream oracle and installed OpenAP data"]
-fn departure_profile_uses_upstream_a320_statistics() {
+#[ignore = "requires a generated Python OpenAP 2.6.2 oracle"]
+fn initial_climb_matches_python_generator_rows() {
     let path = env::var("OPENAP_ORACLE_JSON").expect("set OPENAP_ORACLE_JSON");
     let oracle: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
     let db = Database::open(oracle["data_dir"].as_str().unwrap()).unwrap();
     let wrap = db.wrap(oracle["aircraft_type"].as_str().unwrap()).unwrap();
-    let profile = DepartureProfile::from_wrap(&wrap, DepartureOptions::default()).unwrap();
-    let lift = profile.sample(profile.roll_duration_seconds()).unwrap();
-    let speed = oracle["wrap"]["takeoff_speed"]["default"].as_f64().unwrap();
-    let distance = oracle["wrap"]["takeoff_distance"]["default"]
-        .as_f64()
-        .unwrap()
-        * 1000.0;
-    assert!((lift.ground_speed_mps - speed).abs() < 1e-8);
-    assert!((lift.distance_m - distance).abs() < 1e-8);
-    let finish = profile.sample(profile.duration_seconds()).unwrap();
-    assert_eq!(finish.phase, DeparturePhase::ProfileComplete);
-    assert!((finish.height_agl_m - 1000.0).abs() < 1e-8);
+    for dt in [1, 5, 10] {
+        for cas in [None, Some(100.0)] {
+            let key = format!("{dt}:{}", if cas.is_some() { "100.0" } else { "None" });
+            let expected = oracle["initial_climb"][&key]
+                .as_array()
+                .expect("oracle trajectory rows");
+            let rows: Vec<_> = InitialClimb::from_wrap_with_cas(&wrap, dt as f64, cas)
+                .unwrap()
+                .collect();
+            assert_eq!(rows.len(), expected.len(), "{key}");
+            for (index, (row, expected)) in rows.iter().zip(expected).enumerate() {
+                for (i, actual) in [
+                    row.time_s,
+                    row.altitude_m,
+                    row.distance_m,
+                    row.speed_mps,
+                    row.vertical_speed_mps,
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    let reference = expected[i].as_f64().unwrap();
+                    assert!(
+                        (actual - reference).abs() < 1e-7,
+                        "{key} row {index} column {i}: {actual} != {reference}"
+                    );
+                }
+                let segment = match row.segment {
+                    None => None,
+                    Some(ClimbSegment::Takeoff) => Some("TO"),
+                    Some(ClimbSegment::InitialClimb) => Some("IC"),
+                    Some(ClimbSegment::PreCas) => Some("PRE-CAS"),
+                    Some(ClimbSegment::ConstantCas) => Some("CAS"),
+                    Some(ClimbSegment::ConstantMach) => Some("MACH"),
+                    Some(ClimbSegment::Cruise) => Some("CR"),
+                };
+                assert_eq!(segment, expected[5].as_str(), "{key} row {index}");
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore = "requires a generated Python OpenAP 2.6.2 oracle"]
+fn full_climb_matches_python_generator_rows() {
+    let path = env::var("OPENAP_ORACLE_JSON").expect("set OPENAP_ORACLE_JSON");
+    let oracle: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    let db = Database::open(oracle["data_dir"].as_str().unwrap()).unwrap();
+    let wrap = db.wrap(oracle["aircraft_type"].as_str().unwrap()).unwrap();
+    for dt in [1, 5, 10] {
+        let key = dt.to_string();
+        let expected = oracle["full_climb"][&key].as_array().expect("oracle rows");
+        let actual: Vec<_> = Climb::from_wrap(&wrap, dt as f64, None).unwrap().collect();
+        assert_eq!(actual.len(), expected.len(), "dt={dt}");
+        for (i, (row, expected)) in actual.iter().zip(expected).enumerate() {
+            for (col, value) in [
+                row.time_s,
+                row.altitude_m,
+                row.distance_m,
+                row.speed_mps,
+                row.vertical_speed_mps,
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let expected_value = expected[col].as_f64().unwrap();
+                assert!(
+                    (value - expected_value).abs() < 1e-6,
+                    "dt={dt} row={i} col={col}: {value} != {expected_value}"
+                );
+            }
+            let segment = match row.segment {
+                None => None,
+                Some(ClimbSegment::Takeoff) => Some("TO"),
+                Some(ClimbSegment::InitialClimb) => Some("IC"),
+                Some(ClimbSegment::PreCas) => Some("PRE-CAS"),
+                Some(ClimbSegment::ConstantCas) => Some("CAS"),
+                Some(ClimbSegment::ConstantMach) => Some("MACH"),
+                Some(ClimbSegment::Cruise) => Some("CR"),
+            };
+            assert_eq!(segment, expected[5].as_str(), "dt={dt} row={i}");
+        }
+    }
 }

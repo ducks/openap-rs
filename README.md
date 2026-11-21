@@ -27,11 +27,11 @@ fn main() -> Result<()> {
 
 The `aircraft` lookup uses exact type codes by default, while `wrap` enables the separate WRAP synonym mapping by default, matching the corresponding upstream behaviors. Methods are available to explicitly control synonym resolution. `Wrap` exposes the requested and resolved type codes. Missing files, missing data, and malformed records return errors rather than invented values.
 
-## Simulated departure profile
+## OpenAP climb generation
 
-`DepartureProfile::from_wrap(&db.wrap("A320")?, DepartureOptions::default())` constructs a straight, still-air takeoff roll and initial climb. Sample it at any elapsed time; `LocatedDeparture` can project samples from a configured runway threshold and heading. The model ends at a configurable height above the runway, not the end of an actual departure procedure.
+`InitialClimb::from_wrap(&db.wrap("A320")?, 1.0)` produces the raw takeoff and initial-climb rows of OpenAP 2.6.2's noise-free `FlightGenerator.climb`, up to (but excluding) 1,500 ft. Each row contains time, altitude, distance, speed, vertical speed and phase. The generator advances in discrete steps and uses OpenAP's takeoff acceleration, climb rate, and airspeed conversions.
 
-The profile interprets WRAP's takeoff distance as the distance to liftoff, an assumption that the field alone does not establish. It derives a constant roll acceleration from that distance and the liftoff speed; WRAP's independent acceleration estimate is available separately. It approximates calibrated airspeed as true airspeed and ignores wind, weight, thrust, turns, obstacles and air traffic control. Runway occupancy is only a geometric approximation. These are simulation assumptions, not verified aircraft performance or operational instructions.
+For the complete noise-free climb, `Climb::from_wrap(&db.wrap("A320")?, 1.0, None)` includes OpenAP’s pre-constant-CAS, constant-CAS, constant-Mach, and short cruise segments. The optional third argument sets cruise altitude in feet. This is still a partial OpenAP port: noise, random parameters, airport location, and ground tracks are not implemented. It starts at zero altitude like the upstream generator. The parity test compares raw rows against Python OpenAP; it does not establish real-world accuracy.
 
 ## Develop
 
@@ -48,7 +48,7 @@ python tools/openap_oracle.py --output /tmp/openap-a320-oracle.json
 OPENAP_ORACLE_JSON=/tmp/openap-a320-oracle.json cargo test --test upstream_parity -- --ignored
 ```
 
-The oracle records the upstream version and source file hashes and stays outside the repository. The comparison reads the same installed data files. It currently covers the aircraft properties and five takeoff/initial-climb statistics for a selected type, not the complete OpenAP API. See [design notes](docs/design.md) for scope, provenance, compatibility, and licensing considerations.
+The oracle records the upstream version and source file hashes and stays outside the repository. The comparison reads the same installed data files. It covers aircraft properties, five WRAP statistics, and raw climb trajectory rows for the selected type, not the complete OpenAP API. See [design notes](docs/design.md) for scope, provenance, compatibility, and licensing considerations.
 
 ## Status and provenance
 

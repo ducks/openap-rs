@@ -11,9 +11,6 @@ mod wrap;
 
 pub use aircraft::{Aircraft, Cruise, Engine, EngineOptions, Fuselage, Wing};
 pub use database::Database;
-pub use departure::{
-    DepartureOptions, DeparturePhase, DepartureProfile, DepartureRunway, DepartureState,
-    LocatedDeparture, LocatedDepartureState,
-};
+pub use departure::{Climb, ClimbRow, ClimbSegment, InitialClimb};
 pub use error::{Error, Result};
 pub use wrap::{KinematicStatistic, Wrap};

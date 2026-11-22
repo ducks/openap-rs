@@ -1,5 +1,7 @@
 # openap-rs
 
+**Work in progress:** This is an early, partial port with an unstable API. Expect changes and gaps in OpenAP compatibility; it is not yet a drop-in replacement for Python OpenAP.
+
 An early Rust library for reading aircraft characteristics and empirical kinematic statistics from user-supplied [OpenAP](https://github.com/junzis/openap) data. The first slice covers aircraft properties and takeoff / initial-climb statistics; it does not implement the full OpenAP toolkit.
 
 This is for research and simulation. Empirical values and ranges are not certified operating limits and must not be used for aviation operations.

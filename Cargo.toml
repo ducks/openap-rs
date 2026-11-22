@@ -2,7 +2,7 @@
 name = "openap-rs"
 version = "0.1.0"
 edition = "2021"
-description = "Aircraft performance data access for OpenAP-compatible datasets"
+description = "Work-in-progress Rust port of selected OpenAP aircraft performance models"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

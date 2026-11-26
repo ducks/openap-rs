@@ -2,9 +2,19 @@
 
 **Work in progress:** This is an early, partial port with an unstable API. Expect changes and gaps in OpenAP compatibility; it is not yet a drop-in replacement for Python OpenAP.
 
-An early Rust library for reading aircraft characteristics and empirical kinematic statistics from user-supplied [OpenAP](https://github.com/junzis/openap) data. The first slice covers aircraft properties and takeoff / initial-climb statistics; it does not implement the full OpenAP toolkit.
+An early Rust library for reading aircraft characteristics and empirical kinematic statistics from user-supplied [OpenAP](https://github.com/junzis/openap) data. It covers aircraft properties, WRAP statistics, and deterministic climb generation; it does not implement the full OpenAP toolkit.
 
 This is for research and simulation. Empirical values and ranges are not certified operating limits and must not be used for aviation operations.
+
+## Install
+
+```sh
+cargo add openap-rs@0.1.0
+```
+
+Or add `openap-rs = "0.1.0"` under `[dependencies]` in `Cargo.toml`.
+The Rust import name is `openap_rs`. This is an unofficial partial port, not an
+upstream OpenAP release.
 
 ## Use
 
@@ -54,4 +64,27 @@ The oracle records the upstream version and source file hashes and stays outside
 
 ## Status and provenance
 
-This is a small first implementation, not a complete port. The optional parity test checks a limited set of outputs against Python OpenAP 2.6.2; it does not establish model accuracy or complete compatibility. The [OpenAP repository](https://github.com/junzis/openap) identifies its library as LGPL-3.0, while its [handbook](https://openap.dev/openap.html#data) describes datasets as GPL. Check the exact version and files' terms before distributing a port or data. Upstream data is not included here. Shadow Tower is not yet connected to this crate.
+This is a small first implementation, not a complete port. The optional parity test checks a limited set of outputs against Python OpenAP 2.6.2; it does not establish model accuracy or complete compatibility. This Rust port is distributed under LGPL-3.0-only. See [LICENSE](LICENSE),
+[LICENSE-GPL-3.0](LICENSE-GPL-3.0), and [NOTICE](NOTICE) for upstream attribution
+and the translated portions. Upstream datasets are not included and retain their
+own terms. Shadow Tower uses this crate for its optional OpenAP departure profile.
+
+
+A complete example is included:
+
+```sh
+cargo run --example climb -- /path/to/openap/openap/data A320
+```
+
+To obtain a compatible data directory and run the optional parity checks:
+
+```sh
+python3 -m venv /tmp/openap-reference
+/tmp/openap-reference/bin/pip install openap==2.6.2
+/tmp/openap-reference/bin/python -c 'from pathlib import Path; import openap; print(Path(openap.__file__).parent / "data")'
+/tmp/openap-reference/bin/python tools/openap_oracle.py --aircraft A320 --output /tmp/openap-a320-oracle.json
+OPENAP_ORACLE_JSON=/tmp/openap-a320-oracle.json cargo test --test upstream_parity -- --ignored
+```
+
+The library only needs the data files at runtime; Python is used here to install
+the reference release and generate comparison results.

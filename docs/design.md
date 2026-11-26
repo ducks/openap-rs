@@ -14,8 +14,8 @@ Do not silently resolve an aircraft synonym using the WRAP synonym table, or ass
 
 ## Licensing and provenance
 
-The [OpenAP source repository](https://github.com/junzis/openap) identifies its library as LGPL-3.0. The [OpenAP handbook](https://openap.dev/openap.html#data) describes model datasets as GPL. Version and file-specific terms need to be checked before copying implementation or redistributing data. A Rust translation does not itself remove upstream obligations. This project initially avoids bundling upstream data; it can be pointed at a user's local copy for testing. Any independently developed Rust code and synthetic test fixtures should retain a clear provenance.
+The [OpenAP source repository](https://github.com/junzis/openap) identifies its library as LGPL-3.0. The [OpenAP handbook](https://openap.dev/openap.html#data) describes model datasets as GPL. The translated library is released under LGPL-3.0-only with upstream attribution in NOTICE and both license texts included. Dataset terms remain separate; no upstream dataset is redistributed here. A Rust translation does not itself remove upstream obligations. This project initially avoids bundling upstream data; it can be pointed at a user's local copy for testing. Any independently developed Rust code and synthetic test fixtures should retain a clear provenance.
 
 ## Deferred work
 
-Full flight dynamics, complete data coverage, aerodynamics, fuel, emissions, optimization, live synchronization with upstream, and certification are out of scope for the initial slice. Stability, data licensing, model validity and integration with Shadow Tower should be assessed before treating the library as a dependency.
+Full flight dynamics, complete data coverage, aerodynamics, fuel, emissions, optimization, live synchronization with upstream, and certification are out of scope for the initial slice. The optional Shadow Tower departure already uses this crate. Its API remains unstable, and model parity is not real-world performance validation.

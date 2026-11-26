@@ -1,0 +1,34 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo package --locked
+  parity:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        aircraft: [A320, A321, B738]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openap==2.6.2
+      - run: python tools/openap_oracle.py --aircraft '${{ matrix.aircraft }}' --output /tmp/oracle.json
+      - run: cargo test --locked --test upstream_parity -- --ignored
+        env:
+          OPENAP_ORACLE_JSON: /tmp/oracle.json

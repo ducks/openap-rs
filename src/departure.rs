@@ -175,7 +175,7 @@ impl Iterator for InitialClimb {
             return None;
         }
         let result = self.row;
-        // At the next row OpenAP changes to PRE-CAS; that phase is not ported yet.
+        // InitialClimb stops before PRE-CAS; Climb handles the later phases.
         if self.full.is_none()
             && result.altitude_m + result.vertical_speed_mps * self.dt >= 1500.0 * FT
         {

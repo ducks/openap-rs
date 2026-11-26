@@ -2,7 +2,14 @@
 name = "openap-rs"
 version = "0.1.0"
 edition = "2021"
-description = "Work-in-progress Rust port of selected OpenAP aircraft performance models"
+description = "Partial Rust port of OpenAP aircraft data readers and deterministic climb generation"
+license = "LGPL-3.0-only"
+repository = "https://github.com/ducks/openap-rs"
+documentation = "https://docs.rs/openap-rs"
+readme = "README.md"
+keywords = ["aviation", "aircraft", "simulation", "openap"]
+categories = ["science", "simulation"]
+include = ["src/**", "tests/**", "tools/openap_oracle.py", "examples/**", "README.md", "docs/**", "LICENSE", "LICENSE-GPL-3.0", "NOTICE", "Cargo.toml", "Cargo.lock"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

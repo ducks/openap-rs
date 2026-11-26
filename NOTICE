@@ -1,0 +1,24 @@
+openap-rs 0.1.0
+Copyright (C) 2026 Jake Goldsborough
+
+This is an unofficial, partial Rust port of OpenAP by Junzi Sun and contributors:
+https://github.com/junzis/openap
+Reference release: OpenAP 2.6.2 (tag v2.6.2).
+Upstream library license: GNU Lesser General Public License, version 3.
+Upstream copyright and authorship remain with their respective holders.
+
+src/departure.rs translates selected deterministic behavior from openap/gen.py
+(FlightGenerator.climb) and atmosphere / airspeed conversion functions from
+openap/aero.py. The Rust implementation omits stochastic generation and geographic
+trajectory features, exposes typed rows, and accepts externally supplied WRAP data.
+The data readers follow selected aircraft/WRAP file and synonym conventions.
+Rust source organization, error handling, and synthetic tests are specific to
+this port. tools/openap_oracle.py invokes the reference Python implementation
+for optional parity tests; generated results are not distributed.
+
+The crate is distributed under LGPL-3.0-only. LICENSE contains LGPL version 3;
+LICENSE-GPL-3.0 contains the GPL version 3 terms incorporated by the LGPL.
+No upstream aircraft datasets or generated upstream oracle results are bundled.
+OpenAP's datasets retain their own terms; obtain them separately.
+
+This project is not affiliated with or endorsed by the upstream OpenAP project.

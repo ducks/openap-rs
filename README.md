@@ -9,11 +9,12 @@ This is for research and simulation. Empirical values and ranges are not certifi
 ## Install
 
 ```sh
-cargo add openap-rs@0.1.0
+cargo add openap-rs@20261126.0.0
 ```
 
-Or add `openap-rs = "0.1.0"` under `[dependencies]` in `Cargo.toml`.
-The Rust import name is `openap_rs`. This is an unofficial partial port, not an
+Or add `openap-rs = "20261126.0.0"` under `[dependencies]` in `Cargo.toml`.
+Versions use the date-based `YYYYMMDD.0.0` format. The date identifies the release;
+it does not imply API stability. The Rust import name is `openap_rs`. This is an unofficial partial port, not an
 upstream OpenAP release.
 
 ## Use
